@@ -25,7 +25,15 @@ async def organizar_corte(arquivos: List[UploadFile] = File(...)):
             shutil.copyfileobj(file.file, buffer)
 
         folhas = analisar_pdf(caminho_upload)
-        folhas_ordenadas = sorted(folhas, key=lambda f: f["maior_area"], reverse=True)
+        
+        # NOVA ORDENAÇÃO: 
+        # 1º Critério: tem_bc (True antes de False)
+        # 2º Critério: maior_area (Maior para menor)
+        folhas_ordenadas = sorted(
+            folhas, 
+            key=lambda f: (f["tem_bc"], f["maior_area"]), 
+            reverse=True
+        )
 
         nome_base, extensao = os.path.splitext(file.filename)
         nome_download = f"{nome_base} organizado{extensao}"
@@ -35,7 +43,11 @@ async def organizar_corte(arquivos: List[UploadFile] = File(...)):
         arquivos_processados.append((caminho_saida, nome_download))
 
     if len(arquivos_processados) == 1:
-        return FileResponse(arquivos_processados[0][0], filename=arquivos_processados[0][1], media_type="application/pdf")
+        return FileResponse(
+            arquivos_processados[0][0], 
+            filename=arquivos_processados[0][1], 
+            media_type="application/pdf"
+        )
     else:
         zip_filename = "Lotes organizados.zip"
         zip_filepath = os.path.join(OUTPUT_DIR, zip_filename)
@@ -43,4 +55,8 @@ async def organizar_corte(arquivos: List[UploadFile] = File(...)):
             for caminho, nome in arquivos_processados:
                 zipf.write(caminho, arcname=nome)
 
-        return FileResponse(zip_filepath, filename=zip_filename, media_type="application/zip")
+        return FileResponse(
+            zip_filepath, 
+            filename=zip_filename, 
+            media_type="application/zip"
+        )

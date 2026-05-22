@@ -27,7 +27,8 @@ app.include_router(rotas_csv.router, tags=["CSV"])
 # Rota Principal para aceder ao Frontend
 @app.get("/")
 def home(request: Request):
+    # Adicionei 'request=request' e 'name=' para evitar confusão de argumentos
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request}
+        request=request, 
+        name="index.html"
     )
